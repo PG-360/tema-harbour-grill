@@ -222,6 +222,7 @@ const checkoutBtn = document.getElementById("checkout-btn");
 const cartStatus = document.getElementById("cart-status");
 const orderNameInput = document.getElementById("order-name");
 const orderPhoneInput = document.getElementById("order-phone");
+const orderEmailInput = document.getElementById("order-email");
 
 function saveCart() {
     localStorage.setItem("temaRestaurantCart", JSON.stringify(cart));
@@ -329,12 +330,14 @@ if (checkoutBtn) {
             .join(", ");
         const customerName = orderNameInput ? orderNameInput.value.trim() : "";
         const customerPhone = orderPhoneInput ? orderPhoneInput.value.trim() : "";
+        const customerEmail = orderEmailInput ? orderEmailInput.value.trim() : "";
 
         try {
             await postToNetlify({
                 "form-name": "takeaway-order",
                 customer_name: customerName || "Guest",
                 customer_phone: customerPhone || "Not provided",
+                customer_email: customerEmail || "Not provided",
                 items: itemsSummary,
                 total_ghs: `GHS ${totalPrice.toFixed(2)}`
             });
@@ -346,6 +349,7 @@ if (checkoutBtn) {
             cart = [];
             if (orderNameInput) orderNameInput.value = "";
             if (orderPhoneInput) orderPhoneInput.value = "";
+            if (orderEmailInput) orderEmailInput.value = "";
             saveCart();
             updateCartUI();
         } catch (error) {
