@@ -25,7 +25,7 @@
             </a>
             <nav aria-label="Primary navigation">
                 <a href="index.html">Home</a>
-                <a href="menu.html">Menu</a>
+                <a href="menu.html" aria-current="page">Menu</a>
                 <a href="index.html#reserve">Reserve</a>
                 <a href="index.html#visit">Visit Us</a>
             </nav>
@@ -41,7 +41,7 @@
     </header>
 
     <main class="container">
-        <!-- Menu Section -->
+        <!-- Full Menu Section -->
         <section id="menu" class="card">
             <div class="section-header">
                 <div>
@@ -50,18 +50,20 @@
                         Prepared fresh to order with local Tema ingredients.
                     </p>
                 </div>
-                <input type="search" id="menu-search" placeholder="Search dishes..." aria-label="Search menu dishes" />
             </div>
 
-            <div class="filter-buttons" role="group" aria-label="Filter menu by category">
-                <button class="filter-btn active" data-category="all" type="button">All</button>
-                <button class="filter-btn" data-category="starters" type="button">Starters</button>
-                <button class="filter-btn" data-category="mains" type="button">Mains</button>
-                <button class="filter-btn" data-category="drinks" type="button">Drinks</button>
-                <button class="filter-btn" data-category="desserts" type="button">Desserts</button>
+            <div class="menu-controls">
+                <input type="search" id="menu-search" placeholder="Search dishes..." aria-label="Search dishes" />
+                <div class="filter-buttons" role="group" aria-label="Filter menu by category">
+                    <button class="filter-btn active" data-category="all" type="button">All</button>
+                    <button class="filter-btn" data-category="starters" type="button">Starters</button>
+                    <button class="filter-btn" data-category="mains" type="button">Mains</button>
+                    <button class="filter-btn" data-category="drinks" type="button">Drinks</button>
+                    <button class="filter-btn" data-category="desserts" type="button">Desserts</button>
+                </div>
             </div>
 
-            <div id="menu-grid" class="menu-grid"></div>
+            <div id="menu-grid" class="menu-grid menu-grouped"></div>
         </section>
 
         <!-- Takeaway Order Summary -->
@@ -71,11 +73,38 @@
                 <button id="clear-cart-btn" type="button" class="btn-secondary">Clear Order</button>
             </div>
             <ul id="cart-items" class="cart-list"></ul>
+
+            <div class="form-row" style="margin-top: 1rem;">
+                <div class="form-group">
+                    <label for="order-name">Your Name (for pickup)</label>
+                    <input type="text" id="order-name" name="order-name" placeholder="Optional name" />
+                </div>
+                <div class="form-group">
+                    <label for="order-phone">Phone Number (for pickup)</label>
+                    <input type="tel" id="order-phone" name="order-phone" placeholder="024 000 0000" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="order-email">Email Address (for pickup receipt)</label>
+                <input type="email" id="order-email" name="order-email" placeholder="you@example.com" />
+            </div>
+
             <div class="cart-footer">
                 <strong>Total: GHS <span id="cart-total">0.00</span></strong>
                 <button id="checkout-btn" type="button" class="btn-primary">Confirm Pickup Order</button>
             </div>
             <p id="cart-status" class="status" role="status"></p>
+
+            <!-- Hidden Netlify Form for Saving Takeaway Orders -->
+            <form name="takeaway-order" method="POST" data-netlify="true" hidden>
+                <input type="hidden" name="form-name" value="takeaway-order" />
+                <input type="text" name="customer_name" />
+                <input type="text" name="customer_phone" />
+                <input type="email" name="customer_email" />
+                <input type="text" name="items" />
+                <input type="text" name="total_ghs" />
+            </form>
         </section>
     </main>
 
