@@ -62,22 +62,37 @@ function highlightActiveNavLink() {
     if (!navLinks.length) return;
 
     const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+    const currentHash = window.location.hash;
+    const isHomePage = currentPath === "/" || currentPath === "/index.html";
+
+    const hasSectionHashMatch =
+        isHomePage &&
+        currentHash &&
+        Array.from(navLinks).some((link) => (link.getAttribute("href") || "") === currentHash);
 
     navLinks.forEach((link) => {
         const href = link.getAttribute("href") || "";
-        if (href.startsWith("#")) return;
+
+        if (href.startsWith("#")) {
+            if (href === currentHash) {
+                link.setAttribute("aria-current", "page");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+            return;
+        }
 
         const cleanHref = href.replace(/^\.?\//, "").replace(/\/+$/, "");
         const linkPath = "/" + cleanHref.replace(/\.html$/, "");
 
         const isHome =
-            (currentPath === "/" || currentPath === "/index.html") &&
+            !hasSectionHashMatch &&
+            isHomePage &&
             (cleanHref === "" || cleanHref === "index.html");
 
         const isMatch =
             isHome ||
-            currentPath === "/" + cleanHref ||
-            currentPath === linkPath;
+            (!hasSectionHashMatch && (currentPath === "/" + cleanHref || currentPath === linkPath));
 
         if (isMatch) {
             link.setAttribute("aria-current", "page");
@@ -88,6 +103,18 @@ function highlightActiveNavLink() {
 }
 
 highlightActiveNavLink();
+
+window.addEventListener("hashchange", highlightActiveNavLink);
+
+document.querySelectorAll("nav a").forEach((link) => {
+    link.addEventListener("click", () => {
+        const href = link.getAttribute("href") || "";
+        if (href.startsWith("#")) {
+            document.querySelectorAll("nav a").forEach((a) => a.removeAttribute("aria-current"));
+            link.setAttribute("aria-current", "page");
+        }
+    });
+});
 
 // ===== 2. Menu & Popular Dishes Rendering =====
 let activeCategory = "all";
