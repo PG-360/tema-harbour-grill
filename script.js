@@ -49,6 +49,13 @@ const dishes = [
     { id: 30, name: "Fresh Pineapple & Watermelon", category: "desserts", price: 12, emoji: "🍍", desc: "Sweet chilled local fruit bowl sliced to order." }
 ];
 
+const categoryMeta = {
+    starters: { title: "Starters", subtitle: "Small plates, kebabs, and snacks to start." },
+    mains: { title: "Mains", subtitle: "Signature Ghanaian grills, soups, and rice dishes." },
+    drinks: { title: "Drinks", subtitle: "Chilled sodas, malts, and local refreshments." },
+    desserts: { title: "Desserts", subtitle: "Sweet treats, bakes, and fresh fruit." }
+};
+
 // ===== 2. Menu & Popular Dishes Rendering =====
 let activeCategory = "all";
 const menuGrid = document.getElementById("menu-grid");
@@ -56,11 +63,20 @@ const popularGrid = document.getElementById("popular-grid");
 const searchInput = document.getElementById("menu-search");
 const filterButtons = document.querySelectorAll(".filter-btn");
 
-function createDishCard(dish) {
+function formatCategoryLabel(category) {
+    return categoryMeta[category] ? categoryMeta[category].title : category;
+}
+
+function createDishCard(dish, showDishCategoryHeader = false) {
     const card = document.createElement("article");
     card.className = "dish-card";
+    const dishHeader = showDishCategoryHeader
+        ? `<div class="dish-category-tag">${formatCategoryLabel(dish.category)}</div>`
+        : "";
+
     card.innerHTML = `
       <div>
+        ${dishHeader}
         <div class="dish-emoji">${dish.emoji}</div>
         <h3>${dish.name}</h3>
         <p>${dish.desc}</p>
@@ -84,15 +100,41 @@ function bindAddToCartButtons() {
 function renderPopularDishes() {
     if (!popularGrid) return;
 
-    // 2 popular dishes per category without displaying category labels
     const popularIds = [1, 2, 3, 4, 11, 23, 13, 14];
     const popularDishes = dishes.filter((dish) => popularIds.includes(dish.id));
 
     popularGrid.innerHTML = "";
     popularDishes.forEach((dish) => {
-        popularGrid.appendChild(createDishCard(dish));
+        popularGrid.appendChild(createDishCard(dish, false));
     });
     bindAddToCartButtons();
+}
+
+function createCategoryGroup(categoryKey, items) {
+    const group = document.createElement("div");
+    group.className = "menu-category-group";
+
+    const meta = categoryMeta[categoryKey] || {
+        title: formatCategoryLabel(categoryKey),
+        subtitle: ""
+    };
+
+    const heading = document.createElement("div");
+    heading.className = "menu-category-header";
+    heading.innerHTML = `
+      <h3>${meta.title}</h3>
+      ${meta.subtitle ? `<span class="muted">${meta.subtitle}</span>` : ""}
+    `;
+
+    const subGrid = document.createElement("div");
+    subGrid.className = "menu-grid";
+    items.forEach((dish) => {
+        subGrid.appendChild(createDishCard(dish, true));
+    });
+
+    group.appendChild(heading);
+    group.appendChild(subGrid);
+    return group;
 }
 
 function renderMenu() {
@@ -103,7 +145,8 @@ function renderMenu() {
         const matchesCategory = activeCategory === "all" || dish.category === activeCategory;
         const matchesSearch =
             dish.name.toLowerCase().includes(query) ||
-            dish.desc.toLowerCase().includes(query);
+            dish.desc.toLowerCase().includes(query) ||
+            formatCategoryLabel(dish.category).toLowerCase().includes(query);
         return matchesCategory && matchesSearch;
     });
 
@@ -113,9 +156,21 @@ function renderMenu() {
         return;
     }
 
-    filtered.forEach((dish) => {
-        menuGrid.appendChild(createDishCard(dish));
-    });
+    if (activeCategory === "all" && query === "") {
+        menuGrid.classList.add("menu-grouped");
+        Object.keys(categoryMeta).forEach((catKey) => {
+            const catItems = filtered.filter((d) => d.category === catKey);
+            if (catItems.length > 0) {
+                menuGrid.appendChild(createCategoryGroup(catKey, catItems));
+            }
+        });
+    } else {
+        menuGrid.classList.remove("menu-grouped");
+        filtered.forEach((dish) => {
+            menuGrid.appendChild(createDishCard(dish, true));
+        });
+    }
+
     bindAddToCartButtons();
 }
 
