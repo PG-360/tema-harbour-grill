@@ -254,11 +254,15 @@ function saveCart() {
     localStorage.setItem("temaRestaurantCart", JSON.stringify(cart));
 }
 
-function syncOrderHiddenFields() {
-    const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    const itemsSummary = cart
+function buildOrderSummary() {
+    return cart
         .map((item) => `${item.qty}x ${item.name} (GHS ${(item.price * item.qty).toFixed(2)})`)
         .join(", ");
+}
+
+function syncOrderHiddenFields() {
+    const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const itemsSummary = buildOrderSummary();
 
     if (orderItemsInput) orderItemsInput.value = itemsSummary;
     if (orderTotalInput) orderTotalInput.value = `GHS ${totalPrice.toFixed(2)}`;
@@ -363,6 +367,7 @@ async function submitTakeawayOrder() {
     }
 
     const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const orderSummaryText = buildOrderSummary();
     syncOrderHiddenFields();
 
     const nameVal = orderName ? orderName.value.trim() : "Takeaway Guest";
@@ -384,7 +389,7 @@ async function submitTakeawayOrder() {
         name: nameVal,
         phone: phoneVal,
         email: emailVal,
-        items: orderItemsInput ? orderItemsInput.value : "",
+        items: orderSummaryText || (orderItemsInput ? orderItemsInput.value : ""),
         total: `GHS ${totalPrice.toFixed(2)}`
     }).toString();
 
