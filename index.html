@@ -24,7 +24,8 @@
                 <span>Tema Harbour Grill</span>
             </a>
             <nav aria-label="Primary navigation">
-                <a href="#menu">Menu</a>
+                <a href="index.html">Home</a>
+                <a href="menu.html">Menu</a>
                 <a href="#reserve">Reserve</a>
                 <a href="#visit">Visit Us</a>
             </nav>
@@ -49,7 +50,7 @@
                 ice-cold local drinks—served warm and pocket-friendly every single day.
             </p>
             <div class="hero-cta">
-                <a href="#menu" class="btn-primary">View Full Menu</a>
+                <a href="menu.html" class="btn-primary">View Full Menu</a>
                 <a href="#reserve" class="btn-secondary">Reserve a Table</a>
             </div>
             <div class="hero-highlights">
@@ -60,27 +61,19 @@
             </div>
         </section>
 
-        <!-- Menu Section -->
-        <section id="menu" class="card">
+        <!-- Popular Dishes Section -->
+        <section id="popular" class="card">
             <div class="section-header">
                 <div>
-                    <h2>Our Kitchen Menu</h2>
+                    <h2>Popular Dishes</h2>
                     <p class="muted section-sub" id="exchange-rate" aria-live="polite">
-                        Prepared fresh to order with local Tema ingredients.
+                        Customer favourites across our kitchen, prepared fresh to order.
                     </p>
                 </div>
-                <input type="search" id="menu-search" placeholder="Search dishes..." aria-label="Search menu dishes" />
+                <a href="menu.html" class="btn-secondary">See Full Menu</a>
             </div>
 
-            <div class="filter-buttons" role="group" aria-label="Filter menu by category">
-                <button class="filter-btn active" data-category="all" type="button">All</button>
-                <button class="filter-btn" data-category="starters" type="button">Starters</button>
-                <button class="filter-btn" data-category="mains" type="button">Mains</button>
-                <button class="filter-btn" data-category="drinks" type="button">Drinks</button>
-                <button class="filter-btn" data-category="desserts" type="button">Desserts</button>
-            </div>
-
-            <div id="menu-grid" class="menu-grid"></div>
+            <div id="popular-grid" class="menu-grid"></div>
         </section>
 
         <!-- Takeaway Order Summary -->
