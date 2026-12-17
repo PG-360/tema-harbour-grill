@@ -17,7 +17,7 @@
     --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     --t-fast: 0.18s var(--ease-smooth);
     --t-med: 0.24s var(--ease-smooth);
-    --t-theme: 0.12s ease-out;
+    --t-theme: 1s var(--ease-smooth);
 }
 
 body.dark {
@@ -435,6 +435,7 @@ main.container>.card:first-child {
     color: var(--muted);
     font-size: 0.92rem;
     margin-top: 0.2rem;
+    transition: color var(--t-theme);
 }
 
 /* Arrange dish cards in a clean responsive grid */
@@ -455,7 +456,7 @@ main.container>.card:first-child {
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 1.2rem;
-    transition: background-color var(--t-theme), border-color var(--t-med), box-shadow var(--t-med), transform var(--t-med);
+    transition: background-color var(--t-theme), border-color var(--t-theme), box-shadow var(--t-med), transform var(--t-med);
 }
 
 .dish-card:hover {
@@ -476,6 +477,7 @@ main.container>.card:first-child {
     letter-spacing: 0.04em;
     color: var(--primary);
     margin-bottom: 0.4rem;
+    transition: color var(--t-theme);
 }
 
 .dish-emoji {
@@ -511,6 +513,7 @@ main.container>.card:first-child {
     font-weight: 700;
     color: var(--primary);
     white-space: nowrap;
+    transition: color var(--t-theme);
 }
 
 /* ===== Takeaway Order Cart ===== */
@@ -531,7 +534,7 @@ main.container>.card:first-child {
     background-color: var(--surface-soft);
     border: 1px solid var(--border);
     border-radius: 10px;
-    transition: background-color var(--t-theme), border-color var(--t-fast), transform var(--t-fast);
+    transition: background-color var(--t-theme), border-color var(--t-theme), transform var(--t-fast);
 }
 
 .cart-item:hover {
@@ -551,6 +554,7 @@ main.container>.card:first-child {
 .cart-item-meta {
     font-size: 0.88rem;
     color: var(--muted);
+    transition: color var(--t-theme);
 }
 
 .qty-controls {
@@ -646,14 +650,14 @@ main.container>.card:first-child {
     color: var(--error);
     font-size: 0.85rem;
     min-height: 1.1em;
-    transition: color var(--t-fast);
+    transition: color var(--t-theme);
 }
 
 .status {
     margin-top: 0.9rem;
     font-weight: 600;
     color: var(--error);
-    transition: color var(--t-fast);
+    transition: color var(--t-theme);
 }
 
 .status.success {
