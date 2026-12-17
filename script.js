@@ -67,7 +67,7 @@ function formatCategoryLabel(category) {
     return categoryMeta[category] ? categoryMeta[category].title : category;
 }
 
-function createDishCard(dish, showDishCategoryHeader = false) {
+function createDishCard(dish, showDishCategoryHeader = true) {
     const card = document.createElement("article");
     card.className = "dish-card";
     const dishHeader = showDishCategoryHeader
@@ -105,7 +105,7 @@ function renderPopularDishes() {
 
     popularGrid.innerHTML = "";
     popularDishes.forEach((dish) => {
-        popularGrid.appendChild(createDishCard(dish, false));
+        popularGrid.appendChild(createDishCard(dish, true));
     });
     bindAddToCartButtons();
 }
@@ -156,7 +156,7 @@ function renderMenu() {
         return;
     }
 
-    if (activeCategory === "all" && query === "") {
+    if (query === "" && activeCategory === "all") {
         menuGrid.classList.add("menu-grouped");
         Object.keys(categoryMeta).forEach((catKey) => {
             const catItems = filtered.filter((d) => d.category === catKey);
@@ -164,6 +164,9 @@ function renderMenu() {
                 menuGrid.appendChild(createCategoryGroup(catKey, catItems));
             }
         });
+    } else if (query === "" && categoryMeta[activeCategory]) {
+        menuGrid.classList.add("menu-grouped");
+        menuGrid.appendChild(createCategoryGroup(activeCategory, filtered));
     } else {
         menuGrid.classList.remove("menu-grouped");
         filtered.forEach((dish) => {
