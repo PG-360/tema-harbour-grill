@@ -22,7 +22,7 @@ const categoryMeta = {
     }
 };
 
-const dishes = [
+const baseDishes = [
     {
         id: "kelewele-bites",
         name: "Kelewele Bites",
@@ -38,7 +38,7 @@ const dishes = [
         category: "starters",
         emoji: "🍢",
         price: 25.0,
-        popular: false,
+        popular: true,
         description: "Tender beef skewers dusted with smoky yaji spice."
     },
     {
@@ -159,6 +159,9 @@ const dishes = [
         description: "Crunchy caramelized roasted peanut candy."
     }
 ];
+
+const extraDishes = Array.isArray(window.THG_EXTRA_DISHES) ? window.THG_EXTRA_DISHES : [];
+const dishes = [...baseDishes, ...extraDishes];
 
 let activeCategory = "all";
 let searchQuery = "";
@@ -473,7 +476,6 @@ function findPopularContainer() {
     const byClass = document.querySelector(".popular-grid, .popular-dishes");
     if (byClass) return byClass;
 
-    // Fallback: if a "Popular Dishes" heading exists without an inner grid, create one inside its card
     const headings = Array.from(document.querySelectorAll("h1, h2, h3"));
     const popularHeading = headings.find((h) => h.textContent.trim().toLowerCase() === "popular dishes");
     if (popularHeading) {
