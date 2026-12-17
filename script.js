@@ -156,7 +156,7 @@ function renderMenu() {
         return;
     }
 
-    if (query === "" && activeCategory === "all") {
+    if (activeCategory === "all") {
         menuGrid.classList.add("menu-grouped");
         Object.keys(categoryMeta).forEach((catKey) => {
             const catItems = filtered.filter((d) => d.category === catKey);
@@ -164,7 +164,7 @@ function renderMenu() {
                 menuGrid.appendChild(createCategoryGroup(catKey, catItems));
             }
         });
-    } else if (query === "" && categoryMeta[activeCategory]) {
+    } else if (categoryMeta[activeCategory]) {
         menuGrid.classList.add("menu-grouped");
         menuGrid.appendChild(createCategoryGroup(activeCategory, filtered));
     } else {
