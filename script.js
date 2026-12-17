@@ -1,4 +1,4 @@
-/* ===== Tema Harbour Grill — Menu, Cart, Theme, Active Nav & Forms ===== */
+/* ===== Tema Harbour Grill — Menu, Popular Dishes, Cart, Theme, Active Nav & Forms ===== */
 
 const CART_STORAGE_KEY = "thg_takeaway_cart_v1";
 const THEME_STORAGE_KEY = "thg_theme_v1";
@@ -29,6 +29,7 @@ const dishes = [
         category: "starters",
         emoji: "🍌",
         price: 15.0,
+        popular: true,
         description: "Spiced fried plantain cubes served with roasted peanuts."
     },
     {
@@ -37,6 +38,7 @@ const dishes = [
         category: "starters",
         emoji: "🍢",
         price: 25.0,
+        popular: false,
         description: "Tender beef skewers dusted with smoky yaji spice."
     },
     {
@@ -45,6 +47,7 @@ const dishes = [
         category: "starters",
         emoji: "🥜",
         price: 12.0,
+        popular: false,
         description: "Charcoal-roasted ripe plantain served with crispy groundnuts."
     },
     {
@@ -53,6 +56,7 @@ const dishes = [
         category: "starters",
         emoji: "🥧",
         price: 12.0,
+        popular: false,
         description: "Flaky golden pastry stuffed with spiced minced beef."
     },
     {
@@ -61,6 +65,7 @@ const dishes = [
         category: "starters",
         emoji: "🍩",
         price: 10.0,
+        popular: false,
         description: "Warm, fluffy fried dough balls lightly sweetened with nutmeg."
     },
     {
@@ -69,6 +74,7 @@ const dishes = [
         category: "mains",
         emoji: "🍲",
         price: 40.0,
+        popular: true,
         description: "Fire-kissed jollof rice with grilled quarter chicken and shito."
     },
     {
@@ -77,6 +83,7 @@ const dishes = [
         category: "mains",
         emoji: "🐟",
         price: 65.0,
+        popular: true,
         description: "Whole grilled tilapia with warm banku, pepper sauce, and salad."
     },
     {
@@ -85,6 +92,7 @@ const dishes = [
         category: "mains",
         emoji: "🍚",
         price: 35.0,
+        popular: true,
         description: "Rice and beans served with gari, wele, egg, salad, and shito."
     },
     {
@@ -93,6 +101,7 @@ const dishes = [
         category: "mains",
         emoji: "🍗",
         price: 40.0,
+        popular: false,
         description: "Stir-fried veggie rice with crispy grilled chicken and coleslaw."
     },
     {
@@ -101,6 +110,7 @@ const dishes = [
         category: "drinks",
         emoji: "🥤",
         price: 10.0,
+        popular: false,
         description: "Ice-cold Coca-Cola bottle or can."
     },
     {
@@ -109,6 +119,7 @@ const dishes = [
         category: "drinks",
         emoji: "🍺",
         price: 12.0,
+        popular: false,
         description: "Rich, non-alcoholic malt drink served ice cold."
     },
     {
@@ -117,6 +128,7 @@ const dishes = [
         category: "drinks",
         emoji: "🧃",
         price: 10.0,
+        popular: false,
         description: "Classic sweet malt beverage served chilled."
     },
     {
@@ -125,6 +137,7 @@ const dishes = [
         category: "desserts",
         emoji: "🍫",
         price: 18.0,
+        popular: false,
         description: "Warm fudgy brownie made with Ghanaian cocoa."
     },
     {
@@ -133,6 +146,7 @@ const dishes = [
         category: "desserts",
         emoji: "🍌",
         price: 8.0,
+        popular: false,
         description: "Crispy salted or sweet ripe plantain chips."
     },
     {
@@ -141,6 +155,7 @@ const dishes = [
         category: "desserts",
         emoji: "🥜",
         price: 8.0,
+        popular: false,
         description: "Crunchy caramelized roasted peanut candy."
     }
 ];
@@ -399,7 +414,7 @@ function renderCart() {
     });
 }
 
-/* ===== Menu Rendering & Filtering ===== */
+/* ===== Dish Card Builder ===== */
 function createDishCard(dish) {
     const card = document.createElement("article");
     card.className = "dish-card";
@@ -447,6 +462,53 @@ function createDishCard(dish) {
     return card;
 }
 
+/* ===== Popular Dishes (Home Page) ===== */
+function findPopularContainer() {
+    const byId =
+        document.getElementById("popular-grid") ||
+        document.getElementById("popular-dishes") ||
+        document.getElementById("popular-list");
+    if (byId) return byId;
+
+    const byClass = document.querySelector(".popular-grid, .popular-dishes");
+    if (byClass) return byClass;
+
+    // Fallback: if a "Popular Dishes" heading exists without an inner grid, create one inside its card
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3"));
+    const popularHeading = headings.find((h) => h.textContent.trim().toLowerCase() === "popular dishes");
+    if (popularHeading) {
+        const parentCard = popularHeading.closest(".card, section") || popularHeading.parentElement;
+        if (parentCard) {
+            let grid = parentCard.querySelector(".menu-grid");
+            if (!grid) {
+                grid = document.createElement("div");
+                grid.id = "popular-grid";
+                grid.className = "menu-grid";
+                parentCard.appendChild(grid);
+            }
+            return grid;
+        }
+    }
+
+    return null;
+}
+
+function renderPopularDishes() {
+    const popularContainer = findPopularContainer();
+    if (!popularContainer) return;
+
+    popularContainer.classList.add("menu-grid");
+    popularContainer.innerHTML = "";
+
+    const featured = dishes.filter((d) => d.popular);
+    const listToRender = featured.length ? featured : dishes.slice(0, 4);
+
+    listToRender.forEach((dish) => {
+        popularContainer.appendChild(createDishCard(dish));
+    });
+}
+
+/* ===== Menu Rendering & Filtering ===== */
 function getFilteredDishes() {
     const query = searchQuery.trim().toLowerCase();
     return dishes.filter((dish) => {
@@ -708,6 +770,7 @@ document.addEventListener("DOMContentLoaded", () => {
     highlightActiveNavLink();
     initTheme();
     renderCart();
+    renderPopularDishes();
     initMenuControls();
     initTakeawayOrderForm();
     initReservationForm();
