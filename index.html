@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tema Harbour Grill | Authentic Ghanaian Kitchen</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6 4 20 22' fill='none'%3E%3Cpath d='M16 5.5c.35 3.1-1.9 5.2-3.4 6.9-1.3 1.4-2.1 2.8-2.1 4.6a5.5 5.5 0 0 0 11 0c0-1.6-.6-3-1.7-4.4-.1 1.2-.9 2.2-1.8 2.6.5-2.5-.5-5.3-2-9.7ZM16 20.2a2.2 2.2 0 0 1-2.2-2.2c0-.8.45-1.5 1.15-2.2.35-.35.8-.8 1.05-1.4.35.7.8 1.2 1.15 1.65.65.7 1.05 1.2 1.05 1.95a2.2 2.2 0 0 1-2.2 2.2Z' fill='%23f59e0b'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <!-- Header & Navigation -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="index.html" class="logo" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                <svg width="30" height="30" viewBox="6 4 20 22" fill="none" aria-hidden="true">
+                    <path
+                        d="M16 5.5c.35 3.1-1.9 5.2-3.4 6.9-1.3 1.4-2.1 2.8-2.1 4.6a5.5 5.5 0 0 0 11 0c0-1.6-.6-3-1.7-4.4-.1 1.2-.9 2.2-1.8 2.6.5-2.5-.5-5.3-2-9.7ZM16 20.2a2.2 2.2 0 0 1-2.2-2.2c0-.8.45-1.5 1.15-2.2.35-.35.8-.8 1.05-1.4.35.7.8 1.2 1.15 1.65.65.7 1.05 1.2 1.05 1.95a2.2 2.2 0 0 1-2.2 2.2Z"
+                        fill="#f59e0b" />
+                </svg>
+                <span>Tema Harbour Grill</span>
+            </a>
+            <nav aria-label="Primary navigation">
+                <a href="#menu">Menu</a>
+                <a href="#reserve">Reserve</a>
+                <a href="#visit">Visit Us</a>
+            </nav>
+            <div class="header-actions">
+                <button id="cart-btn" type="button" aria-label="View takeaway order">
+                    🛒 Order (<span id="cart-count">0</span>)
+                </button>
+                <button id="theme-toggle" type="button" aria-label="Toggle dark mode">
+                    🌙 Dark
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Hero Section -->
+        <section class="hero card">
+            <span class="hero-badge">📍 Community 7, Tema • Open Daily</span>
+            <h2>Authentic Ghanaian Grill &amp; Kitchen</h2>
+            <p>
+                Smoky charcoal-grilled tilapia, fire-kissed jollof, fresh fufu, and
+                ice-cold local drinks—served warm and pocket-friendly every single day.
+            </p>
+            <div class="hero-cta">
+                <a href="#menu" class="btn-primary">View Full Menu</a>
+                <a href="#reserve" class="btn-secondary">Reserve a Table</a>
+            </div>
+            <div class="hero-highlights">
+                <span>🍽️ Dine-In</span>
+                <span>🥡 Quick Pickup</span>
+                <span>🔥 Freshly Grilled</span>
+                <span>💰 Budget-Friendly</span>
+            </div>
+        </section>
+
+        <!-- Menu Section -->
+        <section id="menu" class="card">
+            <div class="section-header">
+                <div>
+                    <h2>Our Kitchen Menu</h2>
+                    <p class="muted section-sub" id="exchange-rate" aria-live="polite">
+                        Prepared fresh to order with local Tema ingredients.
+                    </p>
+                </div>
+                <input type="search" id="menu-search" placeholder="Search dishes..." aria-label="Search menu dishes" />
+            </div>
+
+            <div class="filter-buttons" role="group" aria-label="Filter menu by category">
+                <button class="filter-btn active" data-category="all" type="button">All</button>
+                <button class="filter-btn" data-category="starters" type="button">Starters</button>
+                <button class="filter-btn" data-category="mains" type="button">Mains</button>
+                <button class="filter-btn" data-category="drinks" type="button">Drinks</button>
+                <button class="filter-btn" data-category="desserts" type="button">Desserts</button>
+            </div>
+
+            <div id="menu-grid" class="menu-grid"></div>
+        </section>
+
+        <!-- Takeaway Order Summary -->
+        <section id="cart-section" class="card hidden" aria-live="polite">
+            <div class="section-header">
+                <h2>Your Takeaway Order</h2>
+                <button id="clear-cart-btn" type="button" class="btn-secondary">Clear Order</button>
+            </div>
+            <ul id="cart-items" class="cart-list"></ul>
+            <div class="cart-footer">
+                <strong>Total: GHS <span id="cart-total">0.00</span></strong>
+                <button id="checkout-btn" type="button" class="btn-primary">Confirm Pickup Order</button>
+            </div>
+            <p id="cart-status" class="status" role="status"></p>
+        </section>
+
+        <!-- Table Reservation Section -->
+        <section id="reserve" class="card">
+            <h2>Reserve a Table</h2>
+            <p class="muted section-sub">Planning a lunch, date night, or family dinner? Save your spot.</p>
+            <form id="reserve-form" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="res-name">Full Name</label>
+                        <input type="text" id="res-name" placeholder="Your name" required />
+                        <small class="error" id="res-name-error"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="res-phone">Phone Number</label>
+                        <input type="tel" id="res-phone" placeholder="024 000 0000" required />
+                        <small class="error" id="res-phone-error"></small>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="res-email">Email Address</label>
+                        <input type="email" id="res-email" placeholder="you@example.com" required />
+                        <small class="error" id="res-email-error"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="res-guests">Guests</label>
+                        <select id="res-guests">
+                            <option value="2">2 Guests</option>
+                            <option value="4" selected>4 Guests</option>
+                            <option value="6">6 Guests</option>
+                            <option value="8">8+ Guests</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="res-date">Date &amp; Time</label>
+                    <input type="datetime-local" id="res-date" required />
+                    <small class="error" id="res-date-error"></small>
+                </div>
+
+                <button type="submit" class="btn-primary">Book Table</button>
+                <p id="res-status" class="status" role="status"></p>
+            </form>
+        </section>
+
+        <!-- Opening Hours & Contact Information -->
+        <section id="visit" class="card info-grid">
+            <div>
+                <h2>Opening Hours</h2>
+                <ul class="hours-list">
+                    <li><span>Mon – Thu</span><span>11:30 AM – 10:00 PM</span></li>
+                    <li><span>Fri – Sat</span><span>11:30 AM – 11:30 PM</span></li>
+                    <li><span>Sunday</span><span>12:30 PM – 9:30 PM</span></li>
+                </ul>
+            </div>
+
+            <div>
+                <h2>Find Us</h2>
+                <ul class="contact-details-list">
+                    <li>
+                        <span class="contact-detail-item">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path
+                                    d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" />
+                            </svg>
+                            <span>Community 7, Near Hospital Road, Tema, Ghana</span>
+                        </span>
+                    </li>
+                    <li>
+                        <a href="tel:+233288211111" class="contact-detail-item">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path
+                                    d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.07 21 3 13.93 3 5a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2Z" />
+                            </svg>
+                            <span>+233 28 821 1111</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="tel:+233285111111" class="contact-detail-item"
+                            style="margin-left: calc(20px + 0.7rem);">
+                            <span>+233 28 511 1111</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="mailto:epgho114@gmail.com" class="contact-detail-item">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path
+                                    d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z" />
+                            </svg>
+                            <span>epgho114@gmail.com</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-col">
+                <h3 class="footer-logo">Tema Harbour Grill</h3>
+                <p class="footer-desc">
+                    Good food, warm hospitality, and pocket-friendly Ghanaian dishes right
+                    in the heart of Community 7, Tema.
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <p class="footer-heading">Social Media Platforms</p>
+                <div class="social-links">
+                    <a href="https://instagram.com" target="_blank" rel="noopener" class="social-link">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path
+                                d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm5.25-2.1a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z" />
+                        </svg>
+                        <span>Instagram</span>
+                    </a>
+
+                    <a href="https://x.com" target="_blank" rel="noopener" class="social-link">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path
+                                d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.96 6.82H1.69l7.73-8.84L1.25 2.25h6.82l4.71 6.23 5.46-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z" />
+                        </svg>
+                        <span>X</span>
+                    </a>
+
+                    <a href="https://wa.me/233288211111" target="_blank" rel="noopener" class="social-link">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path
+                                d="M12.04 2a9.94 9.94 0 0 0-8.6 14.9L2 22l5.26-1.38A9.94 9.94 0 1 0 12.04 2Zm0 18.2a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.12.82.83-3.04-.2-.31a8.21 8.21 0 1 1 6.97 3.85Zm4.5-6.15c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.12-.16.25-.63.8-.78.96-.14.17-.29.19-.54.06a6.7 6.7 0 0 1-1.97-1.22 7.35 7.35 0 0 1-1.36-1.69c-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.76 4.76 0 0 0 1 2.52 10.9 10.9 0 0 0 4.18 3.69c.58.25 1.04.4 1.39.51.58.19 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.18.21-.57.21-1.07.15-1.17-.07-.1-.23-.17-.48-.29Z" />
+                        </svg>
+                        <span>WhatsApp</span>
+                    </a>
+
+                    <a href="https://tiktok.com" target="_blank" rel="noopener" class="social-link">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path
+                                d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-1.8-2.47V9.79a5.69 5.69 0 1 0 4.89 5.61V9.05a7.33 7.33 0 0 0 4.29 1.38V7.34a4.28 4.28 0 0 1-3.23-1.52Z" />
+                        </svg>
+                        <span>TikTok</span>
+                    </a>
+
+                    <a href="https://linkedin.com" target="_blank" rel="noopener" class="social-link">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path
+                                d="M6.94 8.5H3.56V19.5h3.38V8.5ZM5.25 3.5a1.96 1.96 0 1 0 0 3.92 1.96 1.96 0 0 0 0-3.92ZM20.44 13.02c0-3.47-1.85-5.08-4.32-5.08-1.99 0-2.88 1.09-3.38 1.86V8.5H9.38c.04.96 0 11 0 11h3.36v-6.14c0-.33.02-.66.12-.89.26-.66.85-1.35 1.85-1.35 1.3 0 1.82.99 1.82 2.44v5.94h3.38v-6.48Z" />
+                        </svg>
+                        <span>LinkedIn</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Tema Harbour Grill. Freshly grilled every day in Tema.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
