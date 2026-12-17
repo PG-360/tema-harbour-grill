@@ -56,6 +56,39 @@ const categoryMeta = {
     desserts: { title: "Desserts", subtitle: "Sweet treats, bakes, and fresh fruit." }
 };
 
+// ===== Active Navigation Link Highlighting =====
+function highlightActiveNavLink() {
+    const navLinks = document.querySelectorAll("nav a");
+    if (!navLinks.length) return;
+
+    const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+
+    navLinks.forEach((link) => {
+        const href = link.getAttribute("href") || "";
+        if (href.startsWith("#")) return;
+
+        const cleanHref = href.replace(/^\.?\//, "").replace(/\/+$/, "");
+        const linkPath = "/" + cleanHref.replace(/\.html$/, "");
+
+        const isHome =
+            (currentPath === "/" || currentPath === "/index.html") &&
+            (cleanHref === "" || cleanHref === "index.html");
+
+        const isMatch =
+            isHome ||
+            currentPath === "/" + cleanHref ||
+            currentPath === linkPath;
+
+        if (isMatch) {
+            link.setAttribute("aria-current", "page");
+        } else {
+            link.removeAttribute("aria-current");
+        }
+    });
+}
+
+highlightActiveNavLink();
+
 // ===== 2. Menu & Popular Dishes Rendering =====
 let activeCategory = "all";
 const menuGrid = document.getElementById("menu-grid");
