@@ -326,6 +326,7 @@ main.container>.card:first-child {
 }
 
 .menu-category-group {
+    grid-column: 1 / -1;
     width: 100%;
 }
 
