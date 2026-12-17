@@ -91,6 +91,7 @@ body {
 nav {
     display: flex;
     gap: 1.35rem;
+    flex-wrap: wrap;
 }
 
 nav a {
@@ -107,6 +108,7 @@ nav a:hover {
 .header-actions {
     display: flex;
     gap: 0.5rem;
+    flex-wrap: wrap;
 }
 
 .header-actions button {
@@ -132,9 +134,9 @@ nav a:hover {
     transform: scale(0.95);
 }
 
-/* ===== Layout & Cards ===== */
+/* ===== Layout & Cards (Extra Top Spacing Below Header) ===== */
 main {
-    padding: 2rem 0 3rem;
+    padding: 3.25rem 0 3rem;
     display: flex;
     flex-direction: column;
     gap: 1.75rem;
@@ -729,4 +731,134 @@ body.dark .dish-category-tag {
     font-size: 0.85rem;
     color: #a8a29e;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ===== Responsive Breakpoints (Tablets & Phones) ===== */
+@media (max-width: 900px) {
+    main {
+        padding-top: 3.5rem;
+    }
+
+    .hero {
+        padding: 3.25rem 1.5rem;
+    }
+
+    .hero h2 {
+        font-size: 1.95rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .container {
+        padding: 0 1rem;
+    }
+
+    .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+        padding-top: 0.8rem;
+        padding-bottom: 0.8rem;
+    }
+
+    .logo {
+        justify-content: center;
+        font-size: 1.15rem;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 0.75rem 1.1rem;
+        font-size: 0.92rem;
+    }
+
+    .header-actions {
+        justify-content: center;
+    }
+
+    /* Extra top space to clear the stacked sticky header on small screens */
+    main {
+        padding: 3.75rem 0 2.5rem;
+        gap: 1.35rem;
+    }
+
+    .card {
+        padding: 1.3rem;
+        border-radius: 14px;
+    }
+
+    .hero {
+        padding: 2.5rem 1.15rem;
+    }
+
+    .hero h2 {
+        font-size: 1.6rem;
+    }
+
+    .hero p {
+        font-size: 0.96rem;
+        margin-bottom: 1.4rem;
+    }
+
+    .hero-cta {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-cta .btn-primary,
+    .hero-cta .btn-secondary {
+        text-align: center;
+        width: 100%;
+    }
+
+    .hero-highlights {
+        gap: 0.65rem 1rem;
+        font-size: 0.84rem;
+        margin-top: 1.5rem;
+        padding-top: 1.15rem;
+    }
+
+    .section-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #menu-search {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .menu-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .cart-footer .btn-primary {
+        text-align: center;
+        width: 100%;
+    }
+
+    .hours-list li {
+        flex-direction: column;
+        gap: 0.15rem;
+    }
+
+    .site-footer {
+        padding-top: 2.25rem;
+    }
+
+    .footer-inner {
+        gap: 1.5rem;
+        padding-bottom: 1.75rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    main {
+        padding-top: 3.65rem;
+    }
 }
