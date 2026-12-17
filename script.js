@@ -247,6 +247,9 @@ const orderItemsInput = document.getElementById("order-items-input");
 const orderTotalInput = document.getElementById("order-total-input");
 const orderStatus = document.getElementById("order-status") || cartStatus;
 
+const FORMSPREE_ORDER_URL = "https://formspree.io/f/xbgyadea";
+const FORMSPREE_RESERVATION_URL = "https://formspree.io/f/mvkrbzna";
+
 function saveCart() {
     localStorage.setItem("temaRestaurantCart", JSON.stringify(cart));
 }
@@ -386,9 +389,12 @@ async function submitTakeawayOrder() {
     }).toString();
 
     try {
-        const response = await fetch("/", {
+        const response = await fetch(FORMSPREE_ORDER_URL, {
             method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Accept": "application/json"
+            },
             body: encodedBody
         });
 
@@ -448,7 +454,7 @@ if (themeToggle) {
     });
 }
 
-// ===== 5. Table Reservation Form Validation & Netlify Submission =====
+// ===== 5. Table Reservation Form Validation & Formspree Submission =====
 const reserveForm = document.getElementById("reserve-form");
 const resName = document.getElementById("res-name");
 const resPhone = document.getElementById("res-phone");
@@ -516,9 +522,12 @@ if (reserveForm) {
         }).toString();
 
         try {
-            const response = await fetch("/", {
+            const response = await fetch(FORMSPREE_RESERVATION_URL, {
                 method: "POST",
-                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "Accept": "application/json"
+                },
                 body: encodedBody
             });
 

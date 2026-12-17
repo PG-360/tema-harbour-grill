@@ -646,6 +646,21 @@ main.container>.card:first-child {
     border-color: rgba(180, 83, 9, 0.55);
 }
 
+/* Dark Mode Date / Time Picker Icon */
+body.dark input[type="datetime-local"],
+body.dark input[type="date"],
+body.dark input[type="time"] {
+    color-scheme: dark;
+}
+
+body.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+body.dark input[type="date"]::-webkit-calendar-picker-indicator,
+body.dark input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 1;
+    cursor: pointer;
+}
+
 .error {
     color: var(--error);
     font-size: 0.85rem;
