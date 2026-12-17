@@ -94,16 +94,17 @@
         <section id="reserve" class="card">
             <h2>Reserve a Table</h2>
             <p class="muted section-sub">Planning a lunch, date night, or family dinner? Save your spot.</p>
-            <form id="reserve-form" novalidate>
+            <form id="reserve-form" name="table-reservation" method="POST" data-netlify="true" novalidate>
+                <input type="hidden" name="form-name" value="table-reservation" />
                 <div class="form-row">
                     <div class="form-group">
                         <label for="res-name">Full Name</label>
-                        <input type="text" id="res-name" placeholder="Your name" required />
+                        <input type="text" id="res-name" name="name" placeholder="Your name" required />
                         <small class="error" id="res-name-error"></small>
                     </div>
                     <div class="form-group">
                         <label for="res-phone">Phone Number</label>
-                        <input type="tel" id="res-phone" placeholder="024 000 0000" required />
+                        <input type="tel" id="res-phone" name="phone" placeholder="024 000 0000" required />
                         <small class="error" id="res-phone-error"></small>
                     </div>
                 </div>
@@ -111,12 +112,12 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="res-email">Email Address</label>
-                        <input type="email" id="res-email" placeholder="you@example.com" required />
+                        <input type="email" id="res-email" name="email" placeholder="you@example.com" required />
                         <small class="error" id="res-email-error"></small>
                     </div>
                     <div class="form-group">
                         <label for="res-guests">Guests</label>
-                        <select id="res-guests">
+                        <select id="res-guests" name="guests">
                             <option value="2">2 Guests</option>
                             <option value="4" selected>4 Guests</option>
                             <option value="6">6 Guests</option>
@@ -127,7 +128,7 @@
 
                 <div class="form-group">
                     <label for="res-date">Date &amp; Time</label>
-                    <input type="datetime-local" id="res-date" required />
+                    <input type="datetime-local" id="res-date" name="date" required />
                     <small class="error" id="res-date-error"></small>
                 </div>
 

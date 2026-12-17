@@ -339,7 +339,7 @@ if (themeToggle) {
     });
 }
 
-// ===== 5. Table Reservation Form Validation =====
+// ===== 5. Table Reservation Form Validation & Netlify Submission =====
 const reserveForm = document.getElementById("reserve-form");
 const resName = document.getElementById("res-name");
 const resPhone = document.getElementById("res-phone");
@@ -354,7 +354,7 @@ const resDateError = document.getElementById("res-date-error");
 const resStatus = document.getElementById("res-status");
 
 if (reserveForm) {
-    reserveForm.addEventListener("submit", (e) => {
+    reserveForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         let valid = true;
 
@@ -387,12 +387,42 @@ if (reserveForm) {
             resDateError.textContent = "";
         }
 
-        if (valid) {
-            resStatus.textContent = `Table for ${resGuests.value} reserved for ${resName.value.trim()}! A confirmation will be sent to ${resEmail.value.trim()}.`;
+        if (!valid) {
+            resStatus.textContent = "Please fix the fields above.";
+            resStatus.className = "status";
+            return;
+        }
+
+        const guestCount = resGuests.value;
+        const customerName = resName.value.trim();
+        const customerEmail = resEmail.value.trim();
+
+        const encodedBody = new URLSearchParams({
+            "form-name": reserveForm.getAttribute("name") || "table-reservation",
+            name: customerName,
+            phone: resPhone.value.trim(),
+            email: customerEmail,
+            guests: guestCount,
+            date: resDate.value
+        }).toString();
+
+        try {
+            const response = await fetch("/", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: encodedBody
+            });
+
+            if (!response.ok) {
+                throw new Error(`Submission failed with status ${response.status}`);
+            }
+
+            resStatus.textContent = `Table for ${guestCount} reserved for ${customerName}! A confirmation will be sent to ${customerEmail}.`;
             resStatus.className = "status success";
             reserveForm.reset();
-        } else {
-            resStatus.textContent = "Please fix the fields above.";
+        } catch (error) {
+            console.warn("Reservation submission error:", error);
+            resStatus.textContent = "Could not send your reservation right now. Please try again or call us.";
             resStatus.className = "status";
         }
     });
