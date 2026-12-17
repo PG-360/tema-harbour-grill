@@ -83,11 +83,32 @@
                 <button id="clear-cart-btn" type="button" class="btn-secondary">Clear Order</button>
             </div>
             <ul id="cart-items" class="cart-list"></ul>
+
+            <div class="form-row" style="margin-top: 1rem;">
+                <div class="form-group">
+                    <label for="order-name">Your Name (for pickup)</label>
+                    <input type="text" id="order-name" name="order-name" placeholder="Optional name" />
+                </div>
+                <div class="form-group">
+                    <label for="order-phone">Phone Number (for pickup)</label>
+                    <input type="tel" id="order-phone" name="order-phone" placeholder="024 000 0000" />
+                </div>
+            </div>
+
             <div class="cart-footer">
                 <strong>Total: GHS <span id="cart-total">0.00</span></strong>
                 <button id="checkout-btn" type="button" class="btn-primary">Confirm Pickup Order</button>
             </div>
             <p id="cart-status" class="status" role="status"></p>
+
+            <!-- Hidden Netlify Form for Saving Takeaway Orders -->
+            <form name="takeaway-order" method="POST" data-netlify="true" hidden>
+                <input type="hidden" name="form-name" value="takeaway-order" />
+                <input type="text" name="customer_name" />
+                <input type="text" name="customer_phone" />
+                <input type="text" name="items" />
+                <input type="text" name="total_ghs" />
+            </form>
         </section>
 
         <!-- Table Reservation Section -->

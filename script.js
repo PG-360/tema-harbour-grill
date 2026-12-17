@@ -56,6 +56,20 @@ const categoryMeta = {
     desserts: { title: "Desserts", subtitle: "Sweet treats, bakes, and fresh fruit." }
 };
 
+// ===== Helper: Post Form Data to Netlify =====
+async function postToNetlify(payload) {
+    const encodedBody = new URLSearchParams(payload).toString();
+    const response = await fetch("/index.html", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: encodedBody
+    });
+
+    if (!response.ok) {
+        throw new Error(`Submission failed with status ${response.status}`);
+    }
+}
+
 // ===== 2. Menu & Popular Dishes Rendering =====
 let activeCategory = "all";
 const menuGrid = document.getElementById("menu-grid");
@@ -195,7 +209,7 @@ if (searchInput) {
 renderPopularDishes();
 renderMenu();
 
-// ===== 3. Takeaway Cart & Local Storage =====
+// ===== 3. Takeaway Cart, Local Storage & Netlify Submission =====
 let cart = JSON.parse(localStorage.getItem("temaRestaurantCart")) || [];
 
 const cartBtn = document.getElementById("cart-btn");
@@ -206,6 +220,8 @@ const cartTotalEl = document.getElementById("cart-total");
 const clearCartBtn = document.getElementById("clear-cart-btn");
 const checkoutBtn = document.getElementById("checkout-btn");
 const cartStatus = document.getElementById("cart-status");
+const orderNameInput = document.getElementById("order-name");
+const orderPhoneInput = document.getElementById("order-phone");
 
 function saveCart() {
     localStorage.setItem("temaRestaurantCart", JSON.stringify(cart));
@@ -298,7 +314,7 @@ if (clearCartBtn) {
 }
 
 if (checkoutBtn) {
-    checkoutBtn.addEventListener("click", () => {
+    checkoutBtn.addEventListener("click", async () => {
         if (cart.length === 0) {
             if (cartStatus) {
                 cartStatus.textContent = "Please add at least one dish first.";
@@ -306,13 +322,39 @@ if (checkoutBtn) {
             }
             return;
         }
-        if (cartStatus) {
-            cartStatus.textContent = "Order confirmed! Our kitchen in Tema is preparing it now.";
-            cartStatus.className = "status success";
+
+        const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const itemsSummary = cart
+            .map((item) => `${item.qty}x ${item.name} (GHS ${(item.price * item.qty).toFixed(2)})`)
+            .join(", ");
+        const customerName = orderNameInput ? orderNameInput.value.trim() : "";
+        const customerPhone = orderPhoneInput ? orderPhoneInput.value.trim() : "";
+
+        try {
+            await postToNetlify({
+                "form-name": "takeaway-order",
+                customer_name: customerName || "Guest",
+                customer_phone: customerPhone || "Not provided",
+                items: itemsSummary,
+                total_ghs: `GHS ${totalPrice.toFixed(2)}`
+            });
+
+            if (cartStatus) {
+                cartStatus.textContent = "Order saved & confirmed! Our kitchen in Tema is preparing it now.";
+                cartStatus.className = "status success";
+            }
+            cart = [];
+            if (orderNameInput) orderNameInput.value = "";
+            if (orderPhoneInput) orderPhoneInput.value = "";
+            saveCart();
+            updateCartUI();
+        } catch (error) {
+            console.warn("Takeaway order submission error:", error);
+            if (cartStatus) {
+                cartStatus.textContent = "Could not save your order right now. Please try again on your live Netlify site.";
+                cartStatus.className = "status";
+            }
         }
-        cart = [];
-        saveCart();
-        updateCartUI();
     });
 }
 
@@ -397,25 +439,15 @@ if (reserveForm) {
         const customerName = resName.value.trim();
         const customerEmail = resEmail.value.trim();
 
-        const encodedBody = new URLSearchParams({
-            "form-name": reserveForm.getAttribute("name") || "table-reservation",
-            name: customerName,
-            phone: resPhone.value.trim(),
-            email: customerEmail,
-            guests: guestCount,
-            date: resDate.value
-        }).toString();
-
         try {
-            const response = await fetch("/", {
-                method: "POST",
-                headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                body: encodedBody
+            await postToNetlify({
+                "form-name": reserveForm.getAttribute("name") || "table-reservation",
+                name: customerName,
+                phone: resPhone.value.trim(),
+                email: customerEmail,
+                guests: guestCount,
+                date: resDate.value
             });
-
-            if (!response.ok) {
-                throw new Error(`Submission failed with status ${response.status}`);
-            }
 
             resStatus.textContent = `Table for ${guestCount} reserved for ${customerName}! A confirmation will be sent to ${customerEmail}.`;
             resStatus.className = "status success";
