@@ -239,9 +239,26 @@ const cartTotalEl = document.getElementById("cart-total");
 const clearCartBtn = document.getElementById("clear-cart-btn");
 const checkoutBtn = document.getElementById("checkout-btn");
 const cartStatus = document.getElementById("cart-status");
+const orderForm = document.getElementById("order-form");
+const orderName = document.getElementById("order-name");
+const orderPhone = document.getElementById("order-phone");
+const orderEmail = document.getElementById("order-email");
+const orderItemsInput = document.getElementById("order-items-input");
+const orderTotalInput = document.getElementById("order-total-input");
+const orderStatus = document.getElementById("order-status") || cartStatus;
 
 function saveCart() {
     localStorage.setItem("temaRestaurantCart", JSON.stringify(cart));
+}
+
+function syncOrderHiddenFields() {
+    const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const itemsSummary = cart
+        .map((item) => `${item.qty}x ${item.name} (GHS ${(item.price * item.qty).toFixed(2)})`)
+        .join(", ");
+
+    if (orderItemsInput) orderItemsInput.value = itemsSummary;
+    if (orderTotalInput) orderTotalInput.value = `GHS ${totalPrice.toFixed(2)}`;
 }
 
 function updateCartUI() {
@@ -252,6 +269,7 @@ function updateCartUI() {
 
     cartCount.textContent = totalItems;
     cartTotalEl.textContent = totalPrice.toFixed(2);
+    syncOrderHiddenFields();
 
     if (cart.length > 0) {
         cartSection.classList.remove("hidden");
@@ -298,6 +316,7 @@ function addToCart(dishId) {
     }
 
     if (cartStatus) cartStatus.textContent = "";
+    if (orderStatus && orderStatus !== cartStatus) orderStatus.textContent = "";
     saveCart();
     updateCartUI();
 }
@@ -325,27 +344,84 @@ if (clearCartBtn) {
     clearCartBtn.addEventListener("click", () => {
         cart = [];
         if (cartStatus) cartStatus.textContent = "";
+        if (orderStatus && orderStatus !== cartStatus) orderStatus.textContent = "";
         saveCart();
         updateCartUI();
     });
 }
 
-if (checkoutBtn) {
-    checkoutBtn.addEventListener("click", () => {
-        if (cart.length === 0) {
-            if (cartStatus) {
-                cartStatus.textContent = "Please add at least one dish first.";
-                cartStatus.className = "status";
+async function submitTakeawayOrder() {
+    if (cart.length === 0) {
+        if (orderStatus) {
+            orderStatus.textContent = "Please add at least one dish first.";
+            orderStatus.className = "status";
+        }
+        return;
+    }
+
+    const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    syncOrderHiddenFields();
+
+    const nameVal = orderName ? orderName.value.trim() : "Takeaway Guest";
+    const phoneVal = orderPhone ? orderPhone.value.trim() : "";
+    const emailVal = orderEmail ? orderEmail.value.trim() : "";
+
+    if (orderForm) {
+        if (nameVal.length < 2 || phoneVal.length < 9 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+            if (orderStatus) {
+                orderStatus.textContent = "Please enter your name, valid phone number, and email.";
+                orderStatus.className = "status";
             }
             return;
         }
-        if (cartStatus) {
-            cartStatus.textContent = "Order confirmed! Our kitchen in Tema is preparing it now.";
-            cartStatus.className = "status success";
+    }
+
+    const encodedBody = new URLSearchParams({
+        "form-name": (orderForm && orderForm.getAttribute("name")) || "takeaway-order",
+        name: nameVal,
+        phone: phoneVal,
+        email: emailVal,
+        items: orderItemsInput ? orderItemsInput.value : "",
+        total: `GHS ${totalPrice.toFixed(2)}`
+    }).toString();
+
+    try {
+        const response = await fetch("/", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: encodedBody
+        });
+
+        if (!response.ok) {
+            throw new Error(`Submission failed with status ${response.status}`);
         }
+
+        if (orderStatus) {
+            orderStatus.textContent = "Order confirmed! Our kitchen in Tema is preparing it now.";
+            orderStatus.className = "status success";
+        }
+
         cart = [];
         saveCart();
         updateCartUI();
+        if (orderForm) orderForm.reset();
+    } catch (error) {
+        console.warn("Takeaway order submission error:", error);
+        if (orderStatus) {
+            orderStatus.textContent = "Could not send your order right now. Please try again.";
+            orderStatus.className = "status";
+        }
+    }
+}
+
+if (orderForm) {
+    orderForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        submitTakeawayOrder();
+    });
+} else if (checkoutBtn) {
+    checkoutBtn.addEventListener("click", () => {
+        submitTakeawayOrder();
     });
 }
 
