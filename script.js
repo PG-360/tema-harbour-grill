@@ -49,14 +49,56 @@ const dishes = [
     { id: 30, name: "Fresh Pineapple & Watermelon", category: "desserts", price: 12, emoji: "🍍", desc: "Sweet chilled local fruit bowl sliced to order." }
 ];
 
-// ===== 2. Menu Rendering & Filtering =====
+// ===== 2. Menu & Popular Dishes Rendering =====
 let activeCategory = "all";
 const menuGrid = document.getElementById("menu-grid");
+const popularGrid = document.getElementById("popular-grid");
 const searchInput = document.getElementById("menu-search");
 const filterButtons = document.querySelectorAll(".filter-btn");
 
+function createDishCard(dish) {
+    const card = document.createElement("article");
+    card.className = "dish-card";
+    card.innerHTML = `
+      <div>
+        <div class="dish-emoji">${dish.emoji}</div>
+        <h3>${dish.name}</h3>
+        <p>${dish.desc}</p>
+      </div>
+      <div class="dish-bottom">
+        <span class="price">GHS ${dish.price.toFixed(2)}</span>
+        <button class="btn-secondary add-to-cart" data-id="${dish.id}" type="button">
+          Add +
+        </button>
+      </div>
+    `;
+    return card;
+}
+
+function bindAddToCartButtons() {
+    document.querySelectorAll(".add-to-cart").forEach((btn) => {
+        btn.addEventListener("click", () => addToCart(Number(btn.dataset.id)));
+    });
+}
+
+function renderPopularDishes() {
+    if (!popularGrid) return;
+
+    // 2 popular dishes per category without displaying category labels
+    const popularIds = [1, 2, 3, 4, 11, 23, 13, 14];
+    const popularDishes = dishes.filter((dish) => popularIds.includes(dish.id));
+
+    popularGrid.innerHTML = "";
+    popularDishes.forEach((dish) => {
+        popularGrid.appendChild(createDishCard(dish));
+    });
+    bindAddToCartButtons();
+}
+
 function renderMenu() {
-    const query = searchInput.value.trim().toLowerCase();
+    if (!menuGrid) return;
+
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
     const filtered = dishes.filter((dish) => {
         const matchesCategory = activeCategory === "all" || dish.category === activeCategory;
         const matchesSearch =
@@ -72,39 +114,27 @@ function renderMenu() {
     }
 
     filtered.forEach((dish) => {
-        const card = document.createElement("article");
-        card.className = "dish-card";
-        card.innerHTML = `
-      <div>
-        <div class="dish-emoji">${dish.emoji}</div>
-        <h3>${dish.name}</h3>
-        <p>${dish.desc}</p>
-      </div>
-      <div class="dish-bottom">
-        <span class="price">GHS ${dish.price.toFixed(2)}</span>
-        <button class="btn-secondary add-to-cart" data-id="${dish.id}" type="button">
-          Add +
-        </button>
-      </div>
-    `;
-        menuGrid.appendChild(card);
+        menuGrid.appendChild(createDishCard(dish));
     });
+    bindAddToCartButtons();
+}
 
-    document.querySelectorAll(".add-to-cart").forEach((btn) => {
-        btn.addEventListener("click", () => addToCart(Number(btn.dataset.id)));
+if (filterButtons.length > 0) {
+    filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            filterButtons.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeCategory = btn.dataset.category;
+            renderMenu();
+        });
     });
 }
 
-filterButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-        filterButtons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeCategory = btn.dataset.category;
-        renderMenu();
-    });
-});
+if (searchInput) {
+    searchInput.addEventListener("input", renderMenu);
+}
 
-searchInput.addEventListener("input", renderMenu);
+renderPopularDishes();
 renderMenu();
 
 // ===== 3. Takeaway Cart & Local Storage =====
@@ -124,6 +154,8 @@ function saveCart() {
 }
 
 function updateCartUI() {
+    if (!cartCount || !cartTotalEl || !cartItemsEl || !cartSection) return;
+
     const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
     const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
@@ -165,15 +197,16 @@ function updateCartUI() {
 
 function addToCart(dishId) {
     const dish = dishes.find((d) => d.id === dishId);
-    const existing = cart.find((item) => item.id === dishId);
+    if (!dish) return;
 
+    const existing = cart.find((item) => item.id === dishId);
     if (existing) {
         existing.qty += 1;
     } else {
         cart.push({ ...dish, qty: 1 });
     }
 
-    cartStatus.textContent = "";
+    if (cartStatus) cartStatus.textContent = "";
     saveCart();
     updateCartUI();
 }
@@ -190,30 +223,40 @@ function changeQty(dishId, delta) {
     updateCartUI();
 }
 
-cartBtn.addEventListener("click", () => {
-    cartSection.classList.toggle("hidden");
-    cartSection.scrollIntoView({ behavior: "smooth" });
-});
+if (cartBtn && cartSection) {
+    cartBtn.addEventListener("click", () => {
+        cartSection.classList.toggle("hidden");
+        cartSection.scrollIntoView({ behavior: "smooth" });
+    });
+}
 
-clearCartBtn.addEventListener("click", () => {
-    cart = [];
-    cartStatus.textContent = "";
-    saveCart();
-    updateCartUI();
-});
+if (clearCartBtn) {
+    clearCartBtn.addEventListener("click", () => {
+        cart = [];
+        if (cartStatus) cartStatus.textContent = "";
+        saveCart();
+        updateCartUI();
+    });
+}
 
-checkoutBtn.addEventListener("click", () => {
-    if (cart.length === 0) {
-        cartStatus.textContent = "Please add at least one dish first.";
-        cartStatus.className = "status";
-        return;
-    }
-    cartStatus.textContent = "Order confirmed! Our kitchen in Tema is preparing it now.";
-    cartStatus.className = "status success";
-    cart = [];
-    saveCart();
-    updateCartUI();
-});
+if (checkoutBtn) {
+    checkoutBtn.addEventListener("click", () => {
+        if (cart.length === 0) {
+            if (cartStatus) {
+                cartStatus.textContent = "Please add at least one dish first.";
+                cartStatus.className = "status";
+            }
+            return;
+        }
+        if (cartStatus) {
+            cartStatus.textContent = "Order confirmed! Our kitchen in Tema is preparing it now.";
+            cartStatus.className = "status success";
+        }
+        cart = [];
+        saveCart();
+        updateCartUI();
+    });
+}
 
 updateCartUI();
 
@@ -222,17 +265,21 @@ const themeToggle = document.getElementById("theme-toggle");
 
 function applyTheme(isDark) {
     document.body.classList.toggle("dark", isDark);
-    themeToggle.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+    if (themeToggle) {
+        themeToggle.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+    }
 }
 
-localStorage.setItem("temaRestaurantTheme", "light");
-applyTheme(false);
+const savedTheme = localStorage.getItem("temaRestaurantTheme") || "light";
+applyTheme(savedTheme === "dark");
 
-themeToggle.addEventListener("click", () => {
-    const isDark = !document.body.classList.contains("dark");
-    applyTheme(isDark);
-    localStorage.setItem("temaRestaurantTheme", isDark ? "dark" : "light");
-});
+if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+        const isDark = !document.body.classList.contains("dark");
+        applyTheme(isDark);
+        localStorage.setItem("temaRestaurantTheme", isDark ? "dark" : "light");
+    });
+}
 
 // ===== 5. Table Reservation Form Validation =====
 const reserveForm = document.getElementById("reserve-form");
@@ -248,48 +295,50 @@ const resEmailError = document.getElementById("res-email-error");
 const resDateError = document.getElementById("res-date-error");
 const resStatus = document.getElementById("res-status");
 
-reserveForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    let valid = true;
+if (reserveForm) {
+    reserveForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        let valid = true;
 
-    if (resName.value.trim().length < 2) {
-        resNameError.textContent = "Please enter your name.";
-        valid = false;
-    } else {
-        resNameError.textContent = "";
-    }
+        if (resName.value.trim().length < 2) {
+            resNameError.textContent = "Please enter your name.";
+            valid = false;
+        } else {
+            resNameError.textContent = "";
+        }
 
-    if (resPhone.value.trim().length < 9) {
-        resPhoneError.textContent = "Please enter a valid phone number.";
-        valid = false;
-    } else {
-        resPhoneError.textContent = "";
-    }
+        if (resPhone.value.trim().length < 9) {
+            resPhoneError.textContent = "Please enter a valid phone number.";
+            valid = false;
+        } else {
+            resPhoneError.textContent = "";
+        }
 
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(resEmail.value.trim())) {
-        resEmailError.textContent = "Please enter a valid email address.";
-        valid = false;
-    } else {
-        resEmailError.textContent = "";
-    }
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(resEmail.value.trim())) {
+            resEmailError.textContent = "Please enter a valid email address.";
+            valid = false;
+        } else {
+            resEmailError.textContent = "";
+        }
 
-    if (!resDate.value) {
-        resDateError.textContent = "Please pick a date and time.";
-        valid = false;
-    } else {
-        resDateError.textContent = "";
-    }
+        if (!resDate.value) {
+            resDateError.textContent = "Please pick a date and time.";
+            valid = false;
+        } else {
+            resDateError.textContent = "";
+        }
 
-    if (valid) {
-        resStatus.textContent = `Table for ${resGuests.value} reserved for ${resName.value.trim()}! A confirmation will be sent to ${resEmail.value.trim()}.`;
-        resStatus.className = "status success";
-        reserveForm.reset();
-    } else {
-        resStatus.textContent = "Please fix the fields above.";
-        resStatus.className = "status";
-    }
-});
+        if (valid) {
+            resStatus.textContent = `Table for ${resGuests.value} reserved for ${resName.value.trim()}! A confirmation will be sent to ${resEmail.value.trim()}.`;
+            resStatus.className = "status success";
+            reserveForm.reset();
+        } else {
+            resStatus.textContent = "Please fix the fields above.";
+            resStatus.className = "status";
+        }
+    });
+}
 
 // ===== 6. Live Exchange Rate via Fetch API =====
 const exchangeRateEl = document.getElementById("exchange-rate");
